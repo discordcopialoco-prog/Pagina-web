@@ -1,0 +1,14 @@
+{
+  "name": "cs16-reforged-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API y almacenamiento para cuentas de CS 1.6 Reforged",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CS 1.6 Reforged - Mod en Desarrollo</title>
+  <meta name="description" content="Descubre CS 1.6 Reforged, un mod en desarrollo con mejoras visuales, jugabilidad optimizada y un rendimiento increible.">
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-soft: #0f172a;
+      --card: rgba(15, 23, 42, 0.62);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --primary: #22d3ee;
+      --secondary: #a855f7;
+      --line: rgba(148, 163, 184, 0.22);
+      --shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Inter, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(34, 211, 238, 0.15), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.16), transparent 35%),
+        linear-gradient(160deg, var(--bg) 0%, #020617 100%);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: min(1100px, 92%);
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(6px);
+      position: sticky;
+      top: 0;
+      background: rgba(2, 6, 23, 0.45);
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+    }
+
+    .logo {
+      font-size: 1rem;
+      letter-spacing: 0.8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--primary);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .account-guest,
+    .account-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .account-guest.hidden,
+    .account-user.hidden {
+      display: none;
+    }
+
+    .btn-header {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      border-radius: 9px;
+    }
+
+    .user-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      max-width: min(160px, 28vw);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .nav-tag {
+        display: none;
+      }
+    }
+
+    .tag {
+      color: var(--muted);
+      font-size: 0.88rem;
+      border: 1px solid var(--line);
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    main {
+      padding: 72px 0 56px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-content {
+      padding: 36px;
+    }
+
+    .eyebrow {
+      color: var(--primary);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.79rem;
+      letter-spacing: 0.14em;
+    }
+
+    h1 {
+      margin-top: 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+      font-weight: 800;
+    }
+
+    .lead {
+      margin-top: 16px;
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      color: #001018;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 11px;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #67e8f9);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .stats {
+      padding: 26px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .stat-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .stat-item h3 {
+      font-size: 1.45rem;
+      color: #f8fafc;
+    }
+
+    .stat-item p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 5px;
+    }
+
+    .features {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .feature {
+      padding: 18px;
+    }
+
+    .feature h4 {
+      margin-bottom: 8px;
+      font-size: 1.03rem;
+      color: #f8fafc;
+    }
+
+    .feature p {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .cta {
+      margin-top: 22px;
+      padding: 24px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.13), rgba(168, 85, 247, 0.14));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .cta p {
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .auth-beta {
+      margin-top: 20px;
+      padding: 22px;
+    }
+
+    .auth-title {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .auth-text {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+
+    .form-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    .form-box h3 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: rgba(34, 211, 238, 0.7);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.16);
+    }
+
+    .full {
+      width: 100%;
+      justify-content: center;
+      display: inline-flex;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #bae6fd;
+      min-height: 21px;
+    }
+
+    .status.error {
+      color: #fda4af;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .beta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      margin-top: 34px;
+      padding: 18px 0 30px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    .setup-banner {
+      border-bottom: 1px solid rgba(248, 113, 113, 0.45);
+      background: linear-gradient(90deg, rgba(127, 29, 29, 0.45), rgba(30, 27, 75, 0.5));
+      color: #fecaca;
+      font-size: 0.9rem;
+      padding: 12px 0;
+    }
+
+    .setup-banner.hidden {
+      display: none;
+    }
+
+    .setup-banner-inner {
+      width: min(1100px, 92%);
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      justify-content: space-between;
+    }
+
+    .setup-banner-inner p {
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .setup-banner-close {
+      flex-shrink: 0;
+      border: 0;
+      background: rgba(0, 0, 0, 0.25);
+      color: #fecaca;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .setup-banner-close:hover {
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .footer-server-ok {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #4ade80;
+    }
+
+    .footer-server-ok.hidden {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .features {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="setup-banner" class="setup-banner hidden" role="status">
+    <div class="setup-banner-inner">
+      <p id="setup-banner-text"></p>
+      <button type="button" class="setup-banner-close" id="setup-banner-close" aria-label="Cerrar aviso">&times;</button>
+    </div>
+  </div>
+  <header>
+    <div class="container nav">
+      <a class="logo" href="index.html">CS 1.6 <span>Reforged</span></a>
+      <div class="nav-right">
+        <span class="tag nav-tag">Mod en desarrollo</span>
+        <div id="account-guest" class="account-guest">
+          <a class="btn btn-header btn-secondary" href="cuenta.html?modo=login&amp;next=index.html%23beta-panel">Iniciar sesion</a>
+          <a class="btn btn-header btn-primary" href="cuenta.html?modo=registro&amp;next=index.html%23beta-panel">Registrarse</a>
+        </div>
+        <div id="account-user" class="account-user hidden">
+          <span class="user-label" id="header-user-label" title=""></span>
+          <button type="button" class="btn btn-header btn-secondary" id="header-logout">Salir</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <article class="card hero-content">
+        <p class="eyebrow">La nueva evolucion del clasico</p>
+        <h1>Todo lo mejor de Counter-Strike 1.6, ahora con rendimiento brutal</h1>
+        <p class="lead">
+          CS 1.6 Reforged es un mod que conserva la esencia competitiva original y la lleva al siguiente nivel:
+          mejor optimizacion, menor input lag, carga de mapas mas rapida y una experiencia mas fluida incluso en equipos modestos.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#beta-panel" id="join-beta-link">Unirme a la beta</a>
+          <a class="btn btn-secondary" href="#">Ver novedades</a>
+        </div>
+      </article>
+
+      <aside class="card stats">
+        <div class="stat-item">
+          <h3>+60%</h3>
+          <p>Mejora estimada en estabilidad de FPS.</p>
+        </div>
+        <div class="stat-item">
+          <h3>-35%</h3>
+          <p>Reduccion de tiempos de carga en mapas clasicos.</p>
+        </div>
+        <div class="stat-item">
+          <h3>0 perdida</h3>
+          <p>Gameplay fiel al CS 1.6 que todos conocen.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="features">
+      <article class="card feature">
+        <h4>Motor optimizado</h4>
+        <p>Render mas eficiente, menor uso de CPU y mejor respuesta en partidas intensas 5v5.</p>
+      </article>
+      <article class="card feature">
+        <h4>Audio y netcode mejorados</h4>
+        <p>Mejor claridad de pasos, sincronizacion mas precisa y menor jitter en servidores competitivos.</p>
+      </article>
+      <article class="card feature">
+        <h4>Visual limpio y moderno</h4>
+        <p>Interfaz minimalista, colores actuales y una presentacion clara sin romper la identidad clasica.</p>
+      </article>
+    </section>
+
+    <section class="cta">
+      <h2>Proximamente: acceso anticipado</h2>
+      <p>Registrate para recibir noticias, builds de prueba y fechas de lanzamiento.</p>
+    </section>
+
+    <section id="beta-panel" class="card auth-beta">
+      <h2 class="auth-title">Acceso Beta Privado</h2>
+      <p class="auth-text">
+        Con tu cuenta puedes enviar el correo donde recibiras la confirmacion del programa beta. El registro e inicio de sesion se hace en una pagina aparte, igual que en sitios grandes.
+      </p>
+
+      <div id="guest-beta-block">
+        <p class="auth-text" style="margin-bottom: 0">Inicia sesion o registrate para continuar.</p>
+        <div class="beta-actions">
+          <a class="btn btn-primary btn-header" href="cuenta.html?modo=login&amp;next=index.html%23beta-panel">Iniciar sesion</a>
+          <a class="btn btn-secondary btn-header" href="cuenta.html?modo=registro&amp;next=index.html%23beta-panel">Crear cuenta</a>
+        </div>
+      </div>
+
+      <div id="beta-form-wrap" class="hidden">
+        <p id="beta-session-note" class="auth-text"></p>
+        <form id="beta-form" class="form-box">
+          <h3>Registrar correo para la beta</h3>
+          <div class="field">
+            <label for="beta-email">Correo electronico</label>
+            <input id="beta-email" type="email" placeholder="tu@email.com" required>
+          </div>
+          <button class="btn btn-primary full" type="submit">Enviar solicitud beta</button>
+          <p id="beta-status" class="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Proyecto fan-made inspirado en Counter-Strike 1.6 - CS 1.6 Reforged
+    <p id="footer-server-ok" class="footer-server-ok hidden">Servidor activo: las cuentas se guardan en la base de datos del proyecto.</p>
+  </footer>
+  <script>
+    (function () {
+      var banner = document.getElementById("setup-banner");
+      var bannerText = document.getElementById("setup-banner-text");
+      var bannerClose = document.getElementById("setup-banner-close");
+      var footerOk = document.getElementById("footer-server-ok");
+
+      function showBanner(message) {
+        bannerText.textContent = message;
+        banner.classList.remove("hidden");
+      }
+
+      bannerClose.addEventListener("click", function () {
+        banner.classList.add("hidden");
+      });
+
+      if (location.protocol === "file:") {
+        showBanner(
+          "Estas abriendo la pagina desde el disco (archivo), no desde el servidor. La web se ve igual, pero registro, login y base de datos NO funcionaran. " +
+            "Ejecuta iniciar-servidor.bat en la carpeta server y entra en http://localhost:3000 en el navegador (copia y pega esa direccion)."
+        );
+        return;
+      }
+
+      var host = location.hostname;
+      if (host !== "localhost" && host !== "127.0.0.1") {
+        return;
+      }
+
+      fetch("/api/status")
+        .then(function (r) {
+          if (!r.ok) throw new Error("bad");
+          return r.json();
+        })
+        .then(function () {
+          footerOk.classList.remove("hidden");
+        })
+        .catch(function () {
+          showBanner(
+            "No hay servidor Node en marcha en esta direccion. Las cuentas guardadas en la base de datos no estararan disponibles hasta que ejecutes iniciar-servidor.bat " +
+              "(carpeta server) y recargues usando http://localhost:3000"
+          );
+        });
+    })();
+  </script>
+  <script>
+    const STORAGE_SESSION_KEY = "cs16_reforged_session";
+
+    // Configura estos valores para enviar correo real con EmailJS.
+    // Si no se configuran, el sistema funciona en modo demo.
+    const EMAIL_CONFIG = {
+      serviceId: "service_kcexjyv",
+      templateId: "template_itzis4a",
+      publicKey: "XdyV4FDcubjgt4k_P"
+    };
+
+    const betaForm = document.getElementById("beta-form");
+    const betaWrap = document.getElementById("beta-form-wrap");
+    const guestBetaBlock = document.getElementById("guest-beta-block");
+    const betaSessionNote = document.getElementById("beta-session-note");
+    const joinBetaLink = document.getElementById("join-beta-link");
+    const accountGuest = document.getElementById("account-guest");
+    const accountUser = document.getElementById("account-user");
+    const headerUserLabel = document.getElementById("header-user-label");
+    const headerLogout = document.getElementById("header-logout");
+
+    const betaStatus = document.getElementById("beta-status");
+
+    const CUENTA_LOGIN = "cuenta.html?modo=login&next=index.html%23beta-panel";
+
+    function getSession() {
+      const raw = localStorage.getItem(STORAGE_SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function clearSession() {
+      localStorage.removeItem(STORAGE_SESSION_KEY);
+    }
+
+    function setStatus(element, message, isError) {
+      element.textContent = message;
+      element.classList.toggle("error", Boolean(isError));
+    }
+
+    function updateAccountUI() {
+      const session = getSession();
+      if (session && session.username) {
+        accountGuest.classList.add("hidden");
+        accountUser.classList.remove("hidden");
+        headerUserLabel.textContent = session.username;
+        headerUserLabel.title = "Conectado como " + session.username;
+
+        guestBetaBlock.classList.add("hidden");
+        betaWrap.classList.remove("hidden");
+        betaSessionNote.textContent =
+          "Conectado como " + session.username + ". Indica el correo donde quieres recibir la confirmacion de la beta.";
+      } else {
+        accountGuest.classList.remove("hidden");
+        accountUser.classList.add("hidden");
+        headerUserLabel.textContent = "";
+        headerUserLabel.title = "";
+
+        guestBetaBlock.classList.remove("hidden");
+        betaWrap.classList.add("hidden");
+      }
+      setStatus(betaStatus, "", false);
+    }
+
+    headerLogout.addEventListener("click", function () {
+      clearSession();
+      updateAccountUI();
+    });
+
+    async function sendBetaConfirmationEmail(recipientEmail, username) {
+      if (!EMAIL_CONFIG.serviceId || !EMAIL_CONFIG.templateId || !EMAIL_CONFIG.publicKey) {
+        return { success: false, demoMode: true };
+      }
+
+      const bodyText = [
+        "Hola " + username + ",",
+        "",
+        "Gracias por tu interes en CS 1.6 Reforged. Te confirmamos que hemos registrado correctamente tu solicitud de acceso al programa beta privado asociada a este correo electronico (" +
+          recipientEmail +
+          ").",
+        "",
+        "En los proximos dias recibiras otro mensaje en esta misma direccion con los siguientes pasos, la fecha orientativa de pruebas y, cuando corresponda, enlaces o instrucciones para descargar o acceder a la build de prueba. Este segundo correo puede demorarse segun disponibilidad de cupos y calendario del equipo de desarrollo.",
+        "",
+        "Condiciones y avisos importantes:",
+        "",
+        "1) Comunicaciones: Los correos relativos a la beta (confirmaciones, accesos, incidencias y novedades del programa) se consideran comunicaciones relacionadas con tu solicitud y el servicio. Conserva este correo como referencia de tu alta en la lista.",
+        "",
+        "2) Sin compromiso de fecha: La participacion en la beta no garantiza una fecha exacta de acceso ni la disponibilidad continua del programa; el equipo puede modificar plazos, requisitos o cerrar inscripciones en cualquier momento.",
+        "",
+        "3) Confidencialidad y uso de la beta: El contenido de prueba, builds, materiales y comentarios que compartamos pueden estar sujetos a restricciones. Te pedimos no redistribuir archivos ni capturas sin autorizacion expresa del proyecto.",
+        "",
+        "4) Datos personales: El correo facilitado se utilizara para gestionar tu participacion en la beta y contactarte al respecto. Si en el futuro ofrecemos baja o preferencias de comunicacion, podras ejercerlas segun se indique en nuestra pagina o respondiendo al remitente oficial del proyecto.",
+        "",
+        "5) Proyecto de comunidad: CS 1.6 Reforged es un proyecto inspirado en Counter-Strike 1.6 y no esta afiliado ni avalado por Valve Corporation. Counter-Strike es marca de sus respectivos titulares.",
+        "",
+        "Si crees que has recibido este mensaje por error o no solicitaste unirte a la beta, puedes ignorarlo o contactar con soporte del proyecto utilizando la direccion de contacto publicada en la web oficial.",
+        "",
+        "Gracias de nuevo por tu apoyo.",
+        "",
+        "Atentamente,",
+        "El equipo de CS 1.6 Reforged"
+      ].join("\n");
+
+      const messageHtml = bodyText
+        .split("\n")
+        .map(function (line) {
+          return String(line)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        })
+        .join("<br>");
+
+      // EmailJS solo usa como destinatario lo que pongas en la plantilla (campo "To Email").
+      // Debe ser algo como {{to_email}} (o {{email}} / {{user_email}}), no tu Gmail fijo.
+      const payload = {
+        service_id: EMAIL_CONFIG.serviceId,
+        template_id: EMAIL_CONFIG.templateId,
+        user_id: EMAIL_CONFIG.publicKey,
+        template_params: {
+          to_email: recipientEmail,
+          user_email: recipientEmail,
+          email: recipientEmail,
+          reply_to: recipientEmail,
+          to_name: username,
+          name: username,
+          message: bodyText,
+          message_html: messageHtml,
+          subject: "Confirmacion de solicitud - Programa beta CS 1.6 Reforged"
+        }
+      };
+
+      const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      let errorDetail = "";
+      try {
+        const text = await response.text();
+        if (text && !response.ok) errorDetail = text;
+      } catch (e) {
+        /* ignore */
+      }
+
+      return { success: response.ok, demoMode: false, errorDetail: errorDetail };
+    }
+
+    betaForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const session = getSession();
+      const betaEmailInput = document.getElementById("beta-email");
+      const email = betaEmailInput.value.trim();
+
+      if (!session || !session.username) {
+        setStatus(betaStatus, "Necesitas iniciar sesion para apuntarte a la beta.", true);
+        return;
+      }
+
+      setStatus(betaStatus, "Enviando solicitud...", false);
+
+      try {
+        const result = await sendBetaConfirmationEmail(email, session.username);
+
+        if (result.success) {
+          setStatus(
+            betaStatus,
+            "Registro completado. Te hemos enviado un correo confirmando que has sido metido en el proyecto beta y que pronto recibiras otro mensaje.",
+            false
+          );
+        } else if (result.demoMode) {
+          setStatus(
+            betaStatus,
+            "Registro guardado. Para enviar correos reales, configura EmailJS en el script (serviceId, templateId y publicKey).",
+            false
+          );
+        } else {
+          let msg = "No se pudo enviar el correo en este momento. Intentalo de nuevo.";
+          if (result.errorDetail) msg += " Detalle: " + result.errorDetail;
+          setStatus(betaStatus, msg, true);
+        }
+      } catch (error) {
+        setStatus(betaStatus, "Error de red al enviar el correo. Intentalo de nuevo.", true);
+      }
+    });
+
+    joinBetaLink.addEventListener("click", function (event) {
+      const session = getSession();
+      if (!session || !session.username) {
+        event.preventDefault();
+        window.location.href = CUENTA_LOGIN;
+        return;
+      }
+      setTimeout(function () {
+        document.getElementById("beta-email").focus();
+      }, 50);
+    });
+
+    updateAccountUI();
+  </script>
+</body>
+</html>

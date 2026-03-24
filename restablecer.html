@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nueva contrasena - CS 1.6 Reforged</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(15, 23, 42, 0.62);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --primary: #22d3ee;
+      --line: rgba(148, 163, 184, 0.22);
+      --shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Inter, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(34, 211, 238, 0.15), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.16), transparent 35%),
+        linear-gradient(160deg, var(--bg) 0%, #020617 100%);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .container { width: min(420px, 92%); margin: 0 auto; padding: 48px 0 40px; }
+    header {
+      border-bottom: 1px solid var(--line);
+      background: rgba(2, 6, 23, 0.45);
+    }
+    .nav {
+      width: min(1100px, 92%);
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+    }
+    .logo {
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .logo span { color: var(--primary); }
+    .card {
+      margin-top: 28px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 28px 24px 26px;
+    }
+    h1 { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; line-height: 1.45; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
+    .field input {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 10px 11px;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: rgba(34, 211, 238, 0.7);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.16);
+    }
+    .btn {
+      border: 0;
+      cursor: pointer;
+      color: #001018;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 11px;
+      width: 100%;
+      margin-top: 8px;
+      background: linear-gradient(135deg, var(--primary), #67e8f9);
+    }
+    .status { margin-top: 12px; font-size: 0.88rem; color: #bae6fd; min-height: 22px; }
+    .status.error { color: #fda4af; }
+    .invalid-box {
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      border-radius: 12px;
+      padding: 16px;
+      color: #fecaca;
+      font-size: 0.9rem;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="logo" href="index.html">CS 1.6 <span>Reforged</span></a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="block-invalid" class="card invalid-box hidden">
+      <strong>Enlace no valido</strong>
+      <p style="margin-top:10px;color:var(--muted)">
+        Puede haber caducado (1 hora) o ya se uso. Vuelve a pedir un correo desde la pagina de recuperacion.
+      </p>
+      <a href="recuperar.html" style="display:inline-block;margin-top:14px;color:var(--primary)">Solicitar nuevo enlace</a>
+    </div>
+
+    <div id="block-form" class="card hidden">
+      <h1>Cambiar contrasena</h1>
+      <p class="sub">
+        <strong>Contrasena actual:</strong> si la recuerdas, escribela (comprobacion extra). Si la olvidaste, dejala en blanco: el enlace del correo ya confirma que eres tu.
+      </p>
+      <form id="complete-form">
+        <input type="hidden" name="token" id="f-token">
+        <div class="field">
+          <label for="f-current">Contrasena actual (opcional si olvidaste la antigua)</label>
+          <input id="f-current" name="currentPassword" type="password" autocomplete="current-password" placeholder="Dejar vacio si no la recuerdas">
+        </div>
+        <div class="field">
+          <label for="f-new">Nueva contrasena</label>
+          <input id="f-new" name="newPassword" type="password" autocomplete="new-password" required minlength="6" placeholder="Minimo 6 caracteres">
+        </div>
+        <div class="field">
+          <label for="f-new2">Repetir nueva contrasena</label>
+          <input id="f-new2" name="confirm" type="password" autocomplete="new-password" required minlength="6">
+        </div>
+        <button class="btn" type="submit">Aceptar y guardar</button>
+        <p id="done-status" class="status"></p>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    function qp(n) { return new URLSearchParams(location.search).get(n); }
+    var token = qp("token");
+    var blockInvalid = document.getElementById("block-invalid");
+    var blockForm = document.getElementById("block-form");
+
+    if (!token || token.length < 20) {
+      blockInvalid.classList.remove("hidden");
+    } else {
+      fetch("/api/reset-token-status?token=" + encodeURIComponent(token))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.valid) {
+            blockInvalid.classList.remove("hidden");
+            return;
+          }
+          document.getElementById("f-token").value = token;
+          blockForm.classList.remove("hidden");
+        })
+        .catch(function () {
+          blockInvalid.classList.remove("hidden");
+        });
+    }
+
+    document.getElementById("complete-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var fd = new FormData(e.target);
+      var tok = String(fd.get("token") || "").trim();
+      var cur = String(fd.get("currentPassword") || "").trim();
+      var nw = String(fd.get("newPassword") || "").trim();
+      var c2 = String(fd.get("confirm") || "").trim();
+      var st = document.getElementById("done-status");
+      if (nw.length < 6) {
+        st.textContent = "La nueva contrasena debe tener al menos 6 caracteres.";
+        st.classList.add("error");
+        return;
+      }
+      if (nw !== c2) {
+        st.textContent = "Las contrasenas nuevas no coinciden.";
+        st.classList.add("error");
+        return;
+      }
+      st.classList.remove("error");
+      st.textContent = "Guardando...";
+      try {
+        var r = await fetch("/api/complete-password-reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token: tok,
+            currentPassword: cur,
+            newPassword: nw
+          })
+        });
+        var d = await r.json().catch(function () { return {}; });
+        if (!r.ok) {
+          st.textContent = d.error || "No se pudo actualizar.";
+          st.classList.add("error");
+          return;
+        }
+        st.textContent = "Contrasena actualizada. Redirigiendo al inicio de sesion...";
+        setTimeout(function () {
+          location.href = "cuenta.html?modo=login";
+        }, 1200);
+      } catch (err) {
+        st.textContent = "Error de red. Usa el mismo servidor http://localhost:3000";
+        st.classList.add("error");
+      }
+    });
+  </script>
+</body>
+</html>

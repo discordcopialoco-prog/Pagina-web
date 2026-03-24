@@ -1,0 +1,6 @@
+﻿node_modules/
+server/node_modules/
+
+server/emailjs.local.json
+server/cuentas.json
+server/reset_tokens.json
